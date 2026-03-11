@@ -5,7 +5,7 @@
 
 namespace
 {
-	const int BGCOLOR[3] = {0, 0, 51}; // 背景色{ 255, 250, 205 }; // 背景色
+	const int BGCOLOR[3] = {0, 0, 51}; 
 	int crrTime;
 	int prevTime;
 
@@ -13,7 +13,7 @@ namespace
 }
 
 
-float gDeltaTime = 0.0f; // フレーム間の時間差
+float gDeltaTime = 0.0f; 
 
 void DxInit()
 {
@@ -24,7 +24,7 @@ void DxInit()
 	SetWindowSizeExtendRate(1.0);
 	SetBackgroundColor(BGCOLOR[0],BGCOLOR[1],BGCOLOR[2]);
 
-	// ＤＸライブラリ初期化処理
+	
 	if (DxLib_Init() == -1)
 	{
 		DxLib_End();
@@ -35,7 +35,7 @@ void DxInit()
 
 void Initialize()
 {
-	// 独自の初期化処理をここに記述
+	
 	stage = new Stage();
 	stage->Initialize();
 }
@@ -43,17 +43,17 @@ void Initialize()
 void Update()
 {
 	
-	// 独自の更新処理をここに記述
+  
 	stage->Update();
 }
 void Draw()
 {
-	// 独自の描画処理をここに記述
+	
 	stage->Draw();
 }
 void Release()
 {
-	// 独自の終了処理をここに記述
+	
 	stage->Release();
 }
 
@@ -63,26 +63,26 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 	crrTime = GetNowCount();
 	prevTime = GetNowCount();
 
-	Initialize(); // 独自の初期化処理
+	Initialize(); 
 
 	while (true)
 	{
 		ClearDrawScreen();
-		Input::KeyStateUpdate(); // キー入力の状態を更新
+    Input::KeyStateUpdate();
 
-		crrTime = GetNowCount(); // 現在の時間を取得
-		// 前回の時間との差分を計算
-		float deltaTime = (crrTime - prevTime) / 1000.0f; // 秒単位に変換
-		gDeltaTime = deltaTime; // グローバル変数に保存
+		crrTime = GetNowCount();
+
+		float deltaTime = (crrTime - prevTime) / 1000.0f;
+		gDeltaTime = deltaTime; 
 		
-		//ここにやりたい処理を書く
-		Update(); // 独自の更新処理
-		Draw(); // 独自の描画処理
+		
+		Update(); 
+		Draw();
 
 		ScreenFlip();
 		WaitTimer(16);
 
-		prevTime = crrTime; // 現在の時間を前回の時間として保存
+		prevTime = crrTime; 
 
 		if (ProcessMessage() == -1)
 			break;
@@ -90,7 +90,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 			break;
 	}
 
-	Release(); // 独自の終了処理
+	Release();
 	DxLib_End();
 	return 0;
 }

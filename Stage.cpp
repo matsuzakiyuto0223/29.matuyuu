@@ -1,4 +1,5 @@
 #include "Base.h"
+#include <DxLib.h>
 #include "Stage.h"
 #include "Math2D.h"
 #include "Cannon.h"
@@ -6,7 +7,7 @@
 #include "Target.h"
 
 #include "globals.h"
-#include <DxLib.h>
+
 #include "Input.h"
 #include <vector>
 
@@ -49,7 +50,7 @@ namespace
 		}
 	}
 
-	int stageState = 0;
+	int stageState = 1;
 	bool isHit = false;
 }
 
@@ -133,31 +134,18 @@ void Stage::PlayDraw()
 		DrawFormatString(10, 10, GetColor(255, 255, 255), _T("Angle: %.1f deg"), angleDeg);
 		DrawFormatString(10, 30, GetColor(255, 255, 255), _T("Speed: %.1f"), cannon->GetSpeed());
 		
-		// ========================================
-		// TODO: UI表示の穴埋め
-		// 操作説明を表示する
-		// ========================================
-		// 以下の3つの操作方法を表示しよう:
-		//   DrawFormatString(10, 70, GetColor(200, 200, 200), _T("LEFT/RIGHT: ..."));
-		//   DrawFormatString(10, 90, GetColor(200, 200, 200), _T("UP/DOWN: ..."));
-		//   DrawFormatString(10, 110, GetColor(200, 200, 200), _T("SPACE: ..."));
-		//
-		// ヒント: 
-		//   - LEFT/RIGHT キーで角度調整
-		//   - UP/DOWN キーで速度調整
-		//   - SPACE キーで発射
-		
-		// TODO: ここに操作説明の描画を追加（3行）
-		
+	
 	}
 
-	if (isHit)
-	{
-		int fsize = GetFontSize();
-		SetFontSize(60);
-		DrawString(WIN_WIDTH / 2 - 60, WIN_HEIGHT / 2 - 30, _T("HIT!"), GetColor(255, 255, 0));
-		SetFontSize(fsize);
-	}
+	if (isHit_)
+{
+    int fsize = GetFontSize();
+    SetFontSize(60);
+    DrawString(WIN_WIDTH / 2 - 60, WIN_HEIGHT / 2 - 30, _T("HIT!"), GetColor(255, 255, 0));
+    SetFontSize(fsize);
+
+    isHit_ = false; 
+}
 }
 
 void Stage::GameOverDraw()
@@ -194,37 +182,28 @@ void Stage::Release()
 	objects.clear();
 }
 
-// ========================================
-// TODO: ワークシート04 問題2
-// 弾と的の当たり判定
-// ========================================
+
 void Stage::Bullet_vs_Target()
 {
-	// 有効な弾と的を集めるリスト
 	std::vector<Bullet*> activeBullets;
 	std::vector<Target*> targets;
 
 	activeBullets.clear();
 	targets.clear();
 
-	// オブジェクトリストから弾と的を抽出（提供済み）
 	for (auto& obj : objects)
 	{
-		// 弾の場合
 		if (obj->GetType() == OBJ_TYPE::BULLET)
 		{
 			Bullet* b = (Bullet*)obj;
-			// 有効な弾だけをリストに追加
 			if (b->IsActive())
 			{
 				activeBullets.push_back(b);
 			}
 		}
-		// 的の場合
 		else if (obj->GetType() == OBJ_TYPE::TARGET)
 		{
 			Target* t = (Target*)obj;
-			// まだ当たっていない的だけをリストに追加
 			if (!t->IsHit())
 			{
 				targets.push_back(t);
@@ -232,49 +211,25 @@ void Stage::Bullet_vs_Target()
 		}
 	}
 
-	// TODO: すべての弾と的の組み合わせで当たり判定
-	// 
-	// 二重ループで bullet と target をそれぞれ取り出す
-	// 外側ループ: for (auto& bullet : activeBullets)
-	// 内側ループ: for (auto& target : targets)
-	//
-	// 計算手順:
-	// 
-	// ステップ1: 差ベクトルを計算（弾の位置 - 的の位置）
-	//   Vector2D diff = Math2Dのベクトル減算関数(弾の位置, 的の位置);
-	//   ヒント: 減算の関数名は「Sub」（Subtraction: 引き算）
-	//           弾の位置は bullet->GetPos()
-	//           的の位置は target->GetPos()
-	//
-	// ステップ2: 距離を計算（ベクトルの長さ）
-	//   float dist = Math2Dのベクトル長さ関数(差ベクトル);
-	//   ヒント: 長さの関数名は「Length」
-	//           √(x² + y²) を計算する関数
-	//
-	// ステップ3: 衝突判定距離を計算（半径の和）
-	//   float collisionDist = bullet->半径取得関数() + target->半径取得関数();
-	//   ヒント: Bullet.h と Target.h で定義されている関数を使う
-	//           「Radius」を取得する関数
-	//
-	// ステップ4: 衝突判定
-	//   if (距離 <= 衝突判定距離)
-	//   {
-	//       // 当たったときの処理
-	//       target->SetHit();      // 的を「当たった」状態にする
-	//       bullet->SetInactive(); // 弾を消す
-	//       isHit = true;          // 「HIT!」を表示する
-	//       gameScore_ += 100;     // スコアを加算
-	//   }
-	//   ヒント: 距離 ≤ 半径の和 のとき、2つの円は重なっている（衝突）
+
 	
 	for (auto& bullet : activeBullets)
 	{
 		for (auto& target : targets)
 		{
-			// TODO: ここに当たり判定の実装を書く
 			
-		}
-	}
+      Vector2D diff = Math2D::Sub(bullet->GetPos(), target->GetPos());
+      float dist = Math2D::Length(diff);
+      float collisionDist = bullet->GetRadius() + target->GetRadius();
+      if (dist <= collisionDist)
+      {
+        target->SetHit();       // 的をヒット扱いにする
+        bullet->SetInactive();  // 弾を無効化
+        isHit = true;           // HIT! 表示用フラグ
+        gameScore_ += 100;
+      }
+    }
+  }
 }
 
 void Stage::Draw()
@@ -291,6 +246,7 @@ void Stage::Draw()
 	{
 		GameOverDraw();
 	}
+
 }
 
 void Stage::DeleteInactiveBullet()
@@ -321,35 +277,17 @@ void Stage::DeleteInactiveBullet()
 	}
 }
 
-// ========================================
-// TODO: ワークシート04 問題1
-// 弾を発射する
-// ========================================
+
 void Stage::ShootBullet(Cannon* cannon)
 {
-	// nullチェック: 砲台が存在しない場合は何もしない
 	if (cannon == nullptr) return;
 
-	// TODO: ここに実装を書く
-	// 
-	// ステップ1: 砲身の先端位置を取得
-	//   Vector2D pos = cannon->先端位置取得関数();
-	//   ヒント: Cannon.h で定義されている関数を使う
-	//           砲身の「Tip Position」を取得する関数
-	//
-	// ステップ2: 方向ベクトルを取得（単位ベクトル）
-	//   Vector2D dir = cannon->方向取得関数();
-	//   ヒント: Cannon.h で定義されている関数を使う
-	//           砲台が向いている「Direction」を取得する関数
-	//
-	// ステップ3: 速度ベクトルを計算（方向ベクトル × 速さ）
-	//   Vector2D v = Math2Dのスカラー倍関数(方向ベクトル, cannon->速度取得関数());
-	//   ヒント: スカラー倍の関数名は「Mul」
-	//           速度を取得する関数は Cannon.h で定義されている「Speed」関連の関数
-	//
-	// ステップ4: 弾を生成してオブジェクトリストに追加
-	//   Bullet* b = new Bullet(位置, 速度, BULLET_COLOR, BULLET_RADIUS);
-	//   AddObject(b);
-	//   ヒント: BULLET_COLOR と BULLET_RADIUS は定数として定義済み
-	//           AddObject() 関数でオブジェクトリストに追加できる
+
+	Vector2D pos = cannon->GetTipPosition();
+
+  Vector2D dir = cannon->GetDirection();
+  Vector2D v = Math2D::Mul(dir, cannon->GetSpeed());
+
+  Bullet* b = new Bullet(pos, v, BULLET_COLOR, BULLET_RADIUS);
+  AddObject(b);
 }

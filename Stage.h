@@ -27,5 +27,6 @@ private:
 	void Bullet_vs_Target();
 	void DeleteInactiveBullet();
 	void ShootBullet(Cannon* cannon);
+  bool isHit_ = false;
 };
 

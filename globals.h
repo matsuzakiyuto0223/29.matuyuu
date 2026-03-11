@@ -1,10 +1,10 @@
 #pragma once
-
+#include <DxLib.h>
 //XGA SIZE
 const int WIN_WIDTH = 1024;
 const int WIN_HEIGHT = 768;
 
-extern float gDeltaTime; // ƒtƒŒ[ƒ€ŠÔ‚ÌŠÔ·
+extern float gDeltaTime; // ãƒ•ãƒ¬ãƒ¼ãƒ é–“ã®æ™‚é–“å·®
 
 inline float GetDeltaTime()
 {
